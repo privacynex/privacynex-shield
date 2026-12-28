@@ -30,10 +30,10 @@ pas.
 
 ## 2. Installer et relire le scaffold
 
-Utilisez Node.js 22 ou plus récent dans un checkout applicatif propre :
+Préparez l’archive selon le [guide d’installation](README.fr.md#choisir-une-installation). Exécutez ces commandes dans le projet Cloudflare Pages avec Node.js 22 ou 24.
 
 ```bash
-npm install privacynex-shield
+npm install ./privacynex-shield-1.2.0.tgz
 npx privacynex-shield init --functions functions --public public
 ```
 
@@ -130,3 +130,7 @@ npm pack --dry-run
 Inspectez la liste du paquet et confirmez la présence de `LICENSE`, `NOTICE`,
 la documentation publique, les sources et les fichiers de distribution, sans
 credentials, fichier d'environnement local, logs ni répertoire de dépendances.
+
+## ALTCHA en option
+
+Pour ajouter la case à cocher, suivez le [guide ALTCHA](docs/ALTCHA.fr.md). Le mode automatique reste disponible sans ce module.

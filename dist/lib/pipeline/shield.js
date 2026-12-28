@@ -57,7 +57,7 @@ function unavailableResponse() {
         headers: { 'Cache-Control': 'no-store', 'Retry-After': '5' },
     });
 }
-function challengePage(env, challenge) {
+function challengePage(env, challenge, captcha) {
     const clientPath = safeAssetPath(env.SHIELD_CLIENT_PATH, DEFAULT_CLIENT_PATH);
     const workerPath = safeAssetPath(env.SHIELD_WORKER_PATH, DEFAULT_WORKER_PATH);
     const logoPath = safeAssetPath(env.SHIELD_LOGO_PATH, '');
@@ -65,7 +65,11 @@ function challengePage(env, challenge) {
     const language = ['fr', 'en', 'es', 'de'].includes(env.SHIELD_LANGUAGE || '')
         ? env.SHIELD_LANGUAGE
         : 'en';
+    const widgetPath = captcha ? safeAssetPath(captcha.widgetPath, '/pnx-shield/altcha.js') : '';
+    if (captcha && !/^\/[a-zA-Z0-9/_-]+$/.test(captcha.challengePath))
+        throw new Error('Invalid CAPTCHA endpoint');
     const attributes = [
+        captcha ? `data-shield-altcha-grant="${escapeHtml(challenge.challengeToken)}" data-shield-altcha-ttl="${challenge.ttl}" data-shield-altcha-endpoint="${escapeHtml(captcha.challengePath)}"` : '',
         'data-shield-active="true"',
         `data-shield-brand="${escapeHtml(brand)}"`,
         `data-shield-worker="${escapeHtml(workerPath)}"`,
@@ -80,6 +84,7 @@ function challengePage(env, challenge) {
         + '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         + '<meta name="robots" content="noindex,nofollow">'
         + `<title>${escapeHtml(brand)} security check</title>`
+        + (captcha ? `<script src="${escapeHtml(widgetPath)}" type="module"></script>` : '')
         + `<script src="${escapeHtml(clientUrl)}" defer></script>`
         + '</head><body></body></html>';
     return new Response(html, {
@@ -87,7 +92,7 @@ function challengePage(env, challenge) {
         headers: {
             'Content-Type': 'text/html; charset=utf-8',
             'Cache-Control': 'no-store',
-            'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+            'Content-Security-Policy': `default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'${captcha ? ' blob:' : ''}; base-uri 'none'; frame-ancestors 'none'; form-action 'none'`,
             'X-Content-Type-Options': 'nosniff',
             'X-Frame-Options': 'DENY',
             'Referrer-Policy': 'no-referrer',
@@ -104,8 +109,8 @@ function challengePage(env, challenge) {
  * `request.cf` (ASN, country, TLS version, HTTP protocol) are
  * Cloudflare-specific and are skipped gracefully everywhere else.
  */
-export async function shieldFetch(request, env, next) {
-    configureClientIpHeader(env.SHIELD_CLIENT_IP_HEADER);
+export async function shieldFetch(request, env, next, captcha) {
+    configureClientIpHeader(env.SHIELD_CLIENT_IP_HEADER, request);
     if (env.SHIELD_ENABLED === 'false')
         return next();
     if (!env.SHIELD_SECRET)
@@ -149,12 +154,16 @@ export async function shieldFetch(request, env, next) {
         : false;
     if (validCookie)
         return downstream;
+    const useCaptcha = Boolean(captcha && scored.weight >= 15 && scored.weight < 50
+        && decision.reason !== 'admin-path' && decision.reason !== 'hard-signal');
+    if (useCaptcha && captcha?.available === false)
+        return unavailableResponse();
     const max = mode === 'multi' && decision.action === 'hard-challenge'
         ? 400000
         : pickPowMax(scored.weight);
     try {
-        const challenge = await generateSignedChallenge(request, env.SHIELD_SECRET, env.SHIELD_POLICY_VERSION, max);
-        return challengePage(env, challenge);
+        const challenge = await generateSignedChallenge(request, env.SHIELD_SECRET, env.SHIELD_POLICY_VERSION, max, useCaptcha ? 'altcha' : 'pow');
+        return challengePage(env, challenge, useCaptcha ? captcha : undefined);
     }
     catch {
         return unavailableResponse();

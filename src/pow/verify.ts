@@ -5,7 +5,10 @@ import { readBoundedJson, RequestBodyError } from '../http/request-body.ts';
 import { checkRateLimit, RATE_LIMIT_CONFIG } from '../pipeline/ratelimit.ts';
 import { markSpentOrReject } from '../pipeline/replay.ts';
 
+export type CaptchaVerifier = (request: Request, env: VerifyEnv, body: Record<string, unknown>) => Promise<{ id: string; proof: string } | null>;
+
 export interface VerifyEnv {
+  ALTCHA_HMAC_KEY?: string;
   SHIELD_ENABLED?: string;
   SHIELD_SECRET?: string;
   SHIELD_POLICY_VERSION?: string;
@@ -54,8 +57,8 @@ export function handleShieldVerifyOptions(request: Request): Response {
   });
 }
 
-export async function handleShieldVerify(request: Request, env: VerifyEnv): Promise<Response> {
-  configureClientIpHeader(env.SHIELD_CLIENT_IP_HEADER);
+export async function handleShieldVerify(request: Request, env: VerifyEnv, captchaVerifier?: CaptchaVerifier): Promise<Response> {
+  configureClientIpHeader(env.SHIELD_CLIENT_IP_HEADER, request);
   if (request.method !== 'POST' || !isAllowedFetchContext(request)) return returnInternal404(request);
   if (isSuspiciousBot(request) && !isAllowedOriginOrReferer(request)) return returnInternal404(request);
   if (env.SHIELD_ENABLED === 'false' || !env.SHIELD_SECRET) {
@@ -74,10 +77,25 @@ export async function handleShieldVerify(request: Request, env: VerifyEnv): Prom
 
   let body: Record<string, unknown>;
   try {
-    body = await readBoundedJson(request, 2048);
+    body = await readBoundedJson(request, 8192);
   } catch (error) {
     const status = error instanceof RequestBodyError ? error.status : 400;
     return json(request, { error: status === 413 ? 'Payload too large' : 'Invalid JSON' }, status);
+  }
+
+  if ('altchaToken' in body || 'altchaGrant' in body) {
+    if (!captchaVerifier) return json(request, { error: 'CAPTCHA is not enabled' }, 403);
+    try {
+      const proof = await captchaVerifier(request, env, body);
+      if (!proof) return json(request, { error: 'Invalid CAPTCHA proof' }, 403);
+      const signedCookie = await generateSignedCookie(proof.proof, request, env.SHIELD_SECRET, env.SHIELD_POLICY_VERSION);
+      if (markSpentOrReject(proof.id, proof.proof).replay) return json(request, { error: 'Challenge already consumed' }, 403);
+      const response = json(request, { ok: true, ttl: COOKIE_TTL }, 200);
+      for (const header of cookieHeaders(request, signedCookie)) response.headers.append('Set-Cookie', header);
+      return response;
+    } catch {
+      return json(request, { error: 'CAPTCHA unavailable' }, 503);
+    }
   }
 
   const { challengeToken, nonce } = body;

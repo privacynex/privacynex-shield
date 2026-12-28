@@ -20,7 +20,7 @@ export function handleShieldChallengeOptions(request) {
     });
 }
 export async function handleShieldChallenge(request, env) {
-    configureClientIpHeader(env.SHIELD_CLIENT_IP_HEADER);
+    configureClientIpHeader(env.SHIELD_CLIENT_IP_HEADER, request);
     if (request.method !== 'GET' || !isAllowedFetchContext(request))
         return returnInternal404(request);
     if (isSuspiciousBot(request) && !isAllowedOriginOrReferer(request))

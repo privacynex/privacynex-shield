@@ -364,6 +364,7 @@
 
   var DEFAULT_TEXTS = {
     fr: {
+      expired: 'Vérification expirée',
       title:    'Vérification de sécurité',
       message:  'Nous vérifions que votre connexion est sécurisée.',
       solving:  'Analyse en cours...',
@@ -377,6 +378,7 @@
       rateLimited: 'Trop de tentatives. Veuillez patienter quelques instants.'
     },
     en: {
+      expired: 'Verification expired',
       title:    'Security check',
       message:  'We are verifying that your connection is secure.',
       solving:  'Analyzing...',
@@ -390,6 +392,7 @@
       rateLimited: 'Too many attempts. Please wait a moment.'
     },
     es: {
+      expired: 'Verificación caducada',
       title:    'Verificación de seguridad',
       message:  'Estamos verificando que su conexión es segura.',
       solving:  'Analizando...',
@@ -403,6 +406,7 @@
       rateLimited: 'Demasiados intentos. Espere un momento.'
     },
     de: {
+      expired: 'Überprüfung abgelaufen',
       title:    'Sicherheitsprüfung',
       message:  'Wir überprüfen, dass Ihre Verbindung sicher ist.',
       solving:  'Analyse läuft...',
@@ -419,7 +423,7 @@
 
   var TEXTS = JSON.parse(JSON.stringify(DEFAULT_TEXTS));
   var SUPPORTED_LANGS = ['fr', 'en', 'es', 'de'];
-  var SUPPORTED_TEXT_KEYS = ['title', 'message', 'solving', 'done', 'blocked', 'blockmsg', 'footer', 'errorTitle', 'errorMsg', 'errorRetry', 'rateLimited'];
+  var SUPPORTED_TEXT_KEYS = ['title', 'message', 'solving', 'done', 'blocked', 'blockmsg', 'footer', 'errorTitle', 'errorMsg', 'errorRetry', 'rateLimited', 'expired'];
   if (cfg.texts && typeof cfg.texts === 'object') {
     SUPPORTED_LANGS.forEach(function(lang) {
       var overrides = cfg.texts[lang];
@@ -450,7 +454,7 @@
     '@keyframes pnxShieldIn { from { opacity: 0 } to { opacity: 1 } }',
     '@keyframes pnxShieldOut { from { opacity: 1 } to { opacity: 0 } }',
 
-    '.pnx-s-box { width: min(92vw, 24rem); text-align: center; }',
+    '.pnx-s-box { width: min(92vw, 21rem); text-align: center; }',
 
     '.pnx-s-logo { margin-bottom: .8rem; }',
     '.pnx-s-logo img { height: 34px; width: auto; display: block; margin: 0 auto; }',
@@ -459,10 +463,10 @@
     '.pnx-s-mascot { margin-bottom: .8rem; }',
     '.pnx-s-mascot img { width: 128px; height: 128px; image-rendering: pixelated; border-radius: 8px; }',
 
-    '.pnx-s-card { background: #0f0f0f; border: 1px solid #1e1e1e; border-radius: 8px; overflow: hidden; padding: 1rem 1rem 0; }',
+    '.pnx-s-card { background: #0f0f0f; border: 1px solid #1e1e1e; border-radius: 12px; overflow: hidden; padding: 0; }',
     'html[data-theme="light"] .pnx-s-card { background: #fff; border-color: #e0e0e0; }',
 
-    '.pnx-s-inner { border: 1px solid #2a2a2a; border-radius: 4px; overflow: hidden; background: #0a0a0a; }',
+    '.pnx-s-inner { border: 0; border-radius: 0; overflow: hidden; background: #0a0a0a; }',
     'html[data-theme="light"] .pnx-s-inner { border-color: #e8e8e8; background: #fafafa; }',
 
     '.pnx-s-header { padding: 1.4rem 1.6rem 1rem; }',
@@ -489,7 +493,7 @@
     '.pnx-s-blocked-msg { padding: .8rem 1.6rem 1rem; font-size: .7rem; color: #999; line-height: 1.5; border-top: 1px solid #1e1e1e; text-align: center; }',
     'html[data-theme="light"] .pnx-s-blocked-msg { border-color: #e8e8e8; }',
 
-    '.pnx-s-footer { padding: .8rem 1.6rem; display: flex; justify-content: space-between; align-items: center; font-size: .6rem; color: #444; }',
+    '.pnx-s-footer { padding: .8rem 1.6rem; display: flex; justify-content: space-between; align-items: center; font-size: .6rem; color: #777; border-top: 1px solid #1e1e1e; }',
     '.pnx-s-lock { display: inline-flex; align-items: center; gap: .3rem; }',
     '.pnx-s-lock svg { width: 10px; height: 10px; fill: #444; display: block; }',
 
@@ -497,7 +501,15 @@
     '.pnx-s-status.error::before { background: #e6a23c; animation: none; }',
     '.pnx-s-bar.error { background: #e6a23c; }',
     '.pnx-s-retry-btn { display: inline-block; margin-top: .6rem; padding: .4rem 1.2rem; font-size: .7rem; font-weight: 600; color: #fff; background: #2ec4b6; border: none; border-radius: 4px; cursor: pointer; font-family: inherit; letter-spacing: .02em; }',
-    '.pnx-s-retry-btn:hover { background: #28b0a3; }'
+    '.pnx-s-retry-btn:hover { background: #28b0a3; }',
+    '@media(prefers-reduced-motion:reduce) { body.pnx-shield-active { animation:none; } .pnx-s-status::before { animation:none; } }',
+    '.pnx-s-altcha { margin-top: .9rem; display:flex; justify-content:center; }',
+    '.pnx-s-altcha altcha-widget { display:block;width:max-content;max-width:100%;--altcha-max-width:100%;--altcha-border-radius:8px;--altcha-color-base:#0a0a0a;--altcha-border-color:#333;--altcha-color-base-content:#f0f0f0;--altcha-checkbox-border-color:#777;--altcha-checkbox-border-radius:5px; }',
+    '.pnx-s-altcha .altcha-main { position:relative;width:max-content;max-width:100%; }',
+    '.pnx-s-altcha .altcha-checkbox-wrap { justify-content:center; }',
+    '.pnx-s-altcha .altcha[data-state="unverified"] label::after { content:"";position:absolute;inset:0;cursor:pointer;border-radius:8px; }',
+    '.pnx-s-altcha .altcha-main:focus-within { outline:2px solid #2ec4b6;outline-offset:3px; }',
+    'html[data-theme="light"] .pnx-s-altcha altcha-widget { --altcha-color-base:#fafafa;--altcha-border-color:#d4d4d4;--altcha-color-base-content:#1a1a1a;--altcha-checkbox-border-color:#777; }'
   ].join('\n');
 
   // ---- Shield page guard (prevents DOM manipulation of the overlay) ----
@@ -508,16 +520,21 @@
 
   function forceShieldVisible(root) {
     if (!root) return;
-    root.hidden = false;
-    root.style.setProperty('display', 'grid', 'important');
-    root.style.setProperty('position', 'fixed', 'important');
-    root.style.setProperty('inset', '0', 'important');
-    root.style.setProperty('visibility', 'visible', 'important');
-    root.style.setProperty('opacity', '1', 'important');
-    root.style.setProperty('pointer-events', 'auto', 'important');
-    root.style.setProperty('width', '100%', 'important');
-    root.style.setProperty('height', '100%', 'important');
-    root.style.setProperty('place-items', 'center', 'important');
+
+    if (root.hidden) root.hidden = false;
+    // The observer watches style changes: writing identical values here would
+    // feed it new mutations continuously and starve rendering and input.
+    var required = {
+      display: 'grid', position: 'fixed', inset: '0px', visibility: 'visible',
+      opacity: '1', 'pointer-events': 'auto', width: '100%', height: '100%',
+      'place-items': 'center'
+    };
+    Object.keys(required).forEach(function(property) {
+      if (root.style.getPropertyValue(property) !== required[property] ||
+          root.style.getPropertyPriority(property) !== 'important') {
+        root.style.setProperty(property, required[property], 'important');
+      }
+    });
   }
 
   function restoreShieldPage() {
@@ -629,7 +646,7 @@
 
     if (status) {
       status.className = 'pnx-s-status error';
-      status.querySelector('span').textContent = errorType === 'rate-limited' ? t.rateLimited : t.errorTitle;
+      status.querySelector('span').textContent = errorType === 'rate-limited' ? t.rateLimited : errorType === 'expired' ? t.expired : t.errorTitle;
     }
     if (bar) {
       bar.className = 'pnx-s-bar error';
@@ -744,6 +761,104 @@
     return solveBatch(0);
   }
 
+  function runAltcha(grant) {
+    var lang = document.documentElement.getAttribute('data-lang') || 'en';
+    var t = TEXTS[lang] || TEXTS.en;
+    var overlay = createShieldPage(false);
+    var status = overlay.querySelector('#pnx-s-status span');
+    var progress = overlay.querySelector('.pnx-s-progress-wrap');
+    var bar = overlay.querySelector('.pnx-s-bar-bg');
+    if (bar) bar.remove();
+    if (status) status.textContent = ({fr:'Vérification nécessaire',en:'Verification needed',es:'Verificación necesaria',de:'Überprüfung erforderlich'})[lang] || 'Verification needed';
+
+    var form = document.createElement('form');
+    form.className = 'pnx-s-altcha';
+    form.addEventListener('submit', function(event) { event.preventDefault(); });
+    var widget = document.createElement('altcha-widget');
+    widget.setAttribute('challenge', sameOriginPath(root.getAttribute('data-shield-altcha-endpoint'), '/api/shield-altcha') + '?grant=' + encodeURIComponent(grant));
+    widget.setAttribute('language', lang);
+    widget.setAttribute('auto', 'off');
+    widget.setAttribute('configuration', JSON.stringify({ hideLogo: true, hideFooter: true }));
+    var failed = false;
+    var verifying = false;
+    // The timer is only a UI hint. The server checks the signed expiry.
+    var ttl = Number(root.getAttribute('data-shield-altcha-ttl')) || 300;
+    var deadline = Date.now() + ttl * 1000;
+    var timer = setTimeout(expire, ttl * 1000);
+    function stopWatching() {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', checkAge);
+      window.removeEventListener('pageshow', checkAge);
+    }
+    function failAltcha(reason) {
+      if (failed) return;
+      failed = true;
+      stopWatching();
+      form.remove();
+      showErrorState(overlay, reason || 'server-error');
+    }
+    function expire() {
+      if (!verifying) failAltcha('expired');
+    }
+    function checkAge() {
+      if (Date.now() >= deadline) expire();
+    }
+    document.addEventListener('visibilitychange', checkAge);
+    window.addEventListener('pageshow', checkAge);
+    form.addEventListener('click', checkAge, true);
+
+    function submitAltcha(token) {
+      checkAge();
+      if (verifying || failed) return;
+      if (typeof token !== 'string' || !token) {
+        failAltcha();
+        return;
+      }
+      verifying = true;
+      stopWatching();
+      if (status) status.textContent = t.solving;
+      fetchWithTimeout(VERIFY_ENDPOINT, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ altchaToken: token, altchaGrant: grant })
+      }, VERIFY_TIMEOUT).then(function(response) {
+        if (response.status === 429) {
+          failAltcha('rate-limited');
+          return null;
+        }
+        if (!response.ok) throw new Error('shield-altcha-verify-' + response.status);
+        return response.json();
+      }).then(function(data) {
+        if (failed) return;
+        if (!data.ok) throw new Error('shield-altcha-verify-invalid');
+        showSolvedState(overlay);
+        markShieldReload();
+        setTimeout(function() { location.reload(); }, 350);
+      }).catch(function() {
+        verifying = false;
+        failAltcha();
+      });
+    }
+    widget.addEventListener('statechange', function(event) {
+      if (!event.detail || verifying || failed) return;
+      if (event.detail.state === 'expired') expire();
+      if (event.detail.state === 'error') failAltcha();
+      if (event.detail.state === 'verified') submitAltcha(event.detail.payload);
+    });
+    widget.addEventListener('verified', function(event) {
+      submitAltcha(event.detail && event.detail.payload);
+    });
+    form.appendChild(widget);
+    progress.appendChild(form);
+
+    setTimeout(function() {
+      if (typeof customElements === 'undefined' || !customElements.get('altcha-widget')) {
+        failAltcha();
+      }
+    }, 8000);
+  }
+
   // ---- Main init ----
 
   function init() {
@@ -759,6 +874,9 @@
       showErrorState(capabilityOverlay, 'server-error');
       return;
     }
+
+    var captchaGrant = root.getAttribute('data-shield-altcha-grant');
+    if (captchaGrant) { runAltcha(captchaGrant); return; }
 
     var botSignal = detectBot();
     var overlay = null;

@@ -30,7 +30,7 @@ export function handleShieldChallengeOptions(request: Request): Response {
 }
 
 export async function handleShieldChallenge(request: Request, env: ChallengeEnv): Promise<Response> {
-  configureClientIpHeader(env.SHIELD_CLIENT_IP_HEADER);
+  configureClientIpHeader(env.SHIELD_CLIENT_IP_HEADER, request);
   if (request.method !== 'GET' || !isAllowedFetchContext(request)) return returnInternal404(request);
   if (isSuspiciousBot(request) && !isAllowedOriginOrReferer(request)) return returnInternal404(request);
   if (env.SHIELD_ENABLED === 'false' || !env.SHIELD_SECRET) {

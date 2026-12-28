@@ -14,14 +14,14 @@ export declare function toHex(buffer: ArrayBuffer): string;
 export declare function hmacSign(payload: string, secret: string): Promise<string>;
 export declare function hmacVerify(payload: string, signature: string, secret: string): Promise<boolean>;
 export declare function verifyPoW(salt: string, nonce: number, target: string): Promise<boolean>;
-export declare function generateSignedChallenge(request: Request, secret: string, policyVersion?: string, maxNumber?: number): Promise<{
+export declare function generateSignedChallenge(request: Request, secret: string, policyVersion?: string, maxNumber?: number, purpose?: 'pow' | 'altcha'): Promise<{
     challengeToken: string;
     salt: string;
     target: string;
     max: number;
     ttl: number;
 }>;
-export declare function verifySignedChallenge(challengeToken: string, request: Request, secret: string, policyVersion?: string): Promise<{
+export declare function verifySignedChallenge(challengeToken: string, request: Request, secret: string, policyVersion?: string, purpose?: 'pow' | 'altcha'): Promise<{
     salt: string;
     target: string;
     jti: string;

@@ -41,8 +41,8 @@ export function handleShieldVerifyOptions(request) {
         headers: getInternalCorsHeaders(request, 'POST, OPTIONS'),
     });
 }
-export async function handleShieldVerify(request, env) {
-    configureClientIpHeader(env.SHIELD_CLIENT_IP_HEADER);
+export async function handleShieldVerify(request, env, captchaVerifier) {
+    configureClientIpHeader(env.SHIELD_CLIENT_IP_HEADER, request);
     if (request.method !== 'POST' || !isAllowedFetchContext(request))
         return returnInternal404(request);
     if (isSuspiciousBot(request) && !isAllowedOriginOrReferer(request))
@@ -60,11 +60,30 @@ export async function handleShieldVerify(request, env) {
     }
     let body;
     try {
-        body = await readBoundedJson(request, 2048);
+        body = await readBoundedJson(request, 8192);
     }
     catch (error) {
         const status = error instanceof RequestBodyError ? error.status : 400;
         return json(request, { error: status === 413 ? 'Payload too large' : 'Invalid JSON' }, status);
+    }
+    if ('altchaToken' in body || 'altchaGrant' in body) {
+        if (!captchaVerifier)
+            return json(request, { error: 'CAPTCHA is not enabled' }, 403);
+        try {
+            const proof = await captchaVerifier(request, env, body);
+            if (!proof)
+                return json(request, { error: 'Invalid CAPTCHA proof' }, 403);
+            const signedCookie = await generateSignedCookie(proof.proof, request, env.SHIELD_SECRET, env.SHIELD_POLICY_VERSION);
+            if (markSpentOrReject(proof.id, proof.proof).replay)
+                return json(request, { error: 'Challenge already consumed' }, 403);
+            const response = json(request, { ok: true, ttl: COOKIE_TTL }, 200);
+            for (const header of cookieHeaders(request, signedCookie))
+                response.headers.append('Set-Cookie', header);
+            return response;
+        }
+        catch {
+            return json(request, { error: 'CAPTCHA unavailable' }, 503);
+        }
     }
     const { challengeToken, nonce } = body;
     if (!isValidChallengeToken(challengeToken))

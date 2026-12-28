@@ -50,17 +50,32 @@ async function assertNoSymlinkComponents(root, target) {
   }
 }
 
+function resolveAltcha() {
+  try {
+    import.meta.resolve('altcha-lib/v1');
+    return fileURLToPath(import.meta.resolve('altcha/i18n'));
+  } catch {
+    throw new Error('Install the optional packages first: npm install altcha-lib@^2.8.0 altcha@^3.5.0');
+  }
+}
+
 function usage() {
-  console.log('Usage: pnx-shield init [--functions functions] [--public public]');
+  console.log('Usage: pnx-shield init [--functions functions] [--public public] [--altcha]');
+  console.log('       pnx-shield assets [--public public] [--altcha]');
+  console.log('       pnx-shield try-altcha  (local, in memory)');
   console.log('The initializer refuses to overwrite existing files.');
 }
 
 async function init() {
+  const assetsOnly = args[0] === 'assets';
+  if (assetsOnly && args.includes('--functions')) throw new Error('Use init to generate Pages Functions');
+  const withAltcha = args.includes('--altcha');
+  const widgetSource = withAltcha ? resolveAltcha() : '';
   const functionsDir = option('--functions', path.resolve(process.cwd(), 'functions'));
   const publicDir = option('--public', path.resolve(process.cwd(), 'public'));
-  await mkdir(functionsDir, { recursive: true });
+  if (!assetsOnly) await mkdir(functionsDir, { recursive: true });
   await mkdir(publicDir, { recursive: true });
-  const realFunctionsDir = await realpath(functionsDir);
+  const realFunctionsDir = assetsOnly ? functionsDir : await realpath(functionsDir);
   const realPublicDir = await realpath(publicDir);
   if (
     realFunctionsDir !== functionsDir
@@ -68,14 +83,23 @@ async function init() {
   ) {
     throw new Error('Refusing symbolic link as a destination root');
   }
-  const files = [
-    ['server/_middleware.ts', path.join(functionsDir, '_middleware.ts'), functionsDir, realFunctionsDir],
+  const files = assetsOnly ? [] : [
+    [withAltcha ? 'server/altcha/_middleware.ts' : 'server/_middleware.ts', path.join(functionsDir, '_middleware.ts'), functionsDir, realFunctionsDir],
     ['server/api/shield-challenge.ts', path.join(functionsDir, 'api/shield-challenge.ts'), functionsDir, realFunctionsDir],
-    ['server/api/shield-verify.ts', path.join(functionsDir, 'api/shield-verify.ts'), functionsDir, realFunctionsDir],
+    [withAltcha ? 'server/altcha/shield-verify.ts' : 'server/api/shield-verify.ts', path.join(functionsDir, 'api/shield-verify.ts'), functionsDir, realFunctionsDir],
+  ];
+  files.push(
     ['dist/shield.js', path.join(publicDir, 'pnx-shield/shield.js'), publicDir, realPublicDir],
     ['dist/pow-worker.js', path.join(publicDir, 'pnx-shield/pow-worker.js'), publicDir, realPublicDir],
-  ];
+  );
 
+  if (withAltcha) {
+    if (!assetsOnly) files.push(['server/altcha/shield-altcha.ts', path.join(functionsDir, 'api/shield-altcha.ts'), functionsDir, realFunctionsDir]);
+    files.push([widgetSource, path.join(publicDir, 'pnx-shield/altcha.js'), publicDir, realPublicDir]);
+    files.push([path.resolve(path.dirname(widgetSource), '../../LICENSE.txt'), path.join(publicDir, 'pnx-shield/ALTCHA-LICENSE.txt'), publicDir, realPublicDir]);
+  }
+  // Preflight every source before writing any scaffold file.
+  for (const [source] of files) await access(path.isAbsolute(source) ? source : path.join(packageRoot, source), constants.R_OK);
   const collisions = [];
   for (const [, target] of files) {
     if (await exists(target)) collisions.push(target);
@@ -92,13 +116,16 @@ async function init() {
     if (!isInside(realRoot, realParent)) {
       throw new Error(`Refusing destination outside selected root: ${target}`);
     }
-    await copyFile(path.join(packageRoot, source), target, constants.COPYFILE_EXCL);
+    await copyFile(path.isAbsolute(source) ? source : path.join(packageRoot, source), target, constants.COPYFILE_EXCL);
     console.log(`created ${path.relative(process.cwd(), target)}`);
   }
 }
 
 try {
-  if (args[0] !== 'init') {
+  if (args[0] === 'try-altcha') {
+    resolveAltcha();
+    await import('../example/try-altcha.mjs');
+  } else if (args[0] !== 'init' && args[0] !== 'assets') {
     usage();
     process.exitCode = args.length === 0 ? 0 : 1;
   } else {

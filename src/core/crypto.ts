@@ -212,6 +212,7 @@ export async function generateSignedChallenge(
   secret: string,
   policyVersion: string = DEFAULT_POLICY_VERSION,
   maxNumber: number = MAX_NUMBER,
+  purpose: 'pow' | 'altcha' = 'pow',
 ): Promise<{
   challengeToken: string;
   salt: string;
@@ -235,7 +236,7 @@ export async function generateSignedChallenge(
   const binding = await buildChallengeBinding(request, secret);
   // jti is baked into the signed payload : tampering invalidates the HMAC.
   const payload = `${ts}:${pv}:${jti}:${salt}:${target}:${max}:${binding}`;
-  const sig = await hmacSign(payload, secret);
+  const sig = await hmacSign((purpose === 'altcha' ? 'altcha:' : '') + payload, secret);
 
   return {
     challengeToken: btoa(`${payload}:${sig}`),
@@ -251,6 +252,7 @@ export async function verifySignedChallenge(
   request: Request,
   secret: string,
   policyVersion: string = DEFAULT_POLICY_VERSION,
+  purpose: 'pow' | 'altcha' = 'pow',
 ): Promise<{ salt: string; target: string; jti: string; max: number } | null> {
   try {
     const pv = normalizePolicyVersion(policyVersion);
@@ -279,7 +281,7 @@ export async function verifySignedChallenge(
     if (binding !== expectedBinding) return null;
 
     const payload = `${ts}:${tokenPv}:${jti}:${salt}:${target}:${max}:${binding}`;
-    const isValid = await hmacVerify(payload, hmacSig, secret);
+    const isValid = await hmacVerify((purpose === 'altcha' ? 'altcha:' : '') + payload, hmacSig, secret);
     if (!isValid) return null;
 
     return { salt, target, jti, max };

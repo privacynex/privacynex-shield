@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="author" content="Slym B."><title>Privacynex Shield</title>
+<style>html.pnx-shield-active, body.pnx-shield-active {
+  height: 100%; overflow: hidden;
+}
+body.pnx-shield-active {
+  box-sizing: border-box; margin: 0; min-height: 100vh; min-height: 100dvh;
+  padding: 1rem; display: grid; place-items: center;
+  overflow: hidden; overscroll-behavior: none;
+  background: rgba(9,9,9,.92);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font-family: system-ui, -apple-system, sans-serif;
+  animation: pnxShieldIn .3s ease both;
+}
+html[data-theme="light"] body.pnx-shield-active { background: rgba(250,250,250,.92); }
+#pnx-shield { width: 100%; display: grid; place-items: center; }
+@keyframes pnxShieldIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pnxShieldOut { from { opacity: 1 } to { opacity: 0 } }
+.pnx-s-box { width: min(92vw, 21rem); text-align: center; }
+.pnx-s-logo { margin-bottom: .8rem; }
+.pnx-s-logo img { height: 34px; width: auto; display: block; margin: 0 auto; }
+.pnx-s-mascot:empty { display: none; }
+.pnx-s-mascot { margin-bottom: .8rem; }
+.pnx-s-mascot img { width: 128px; height: 128px; image-rendering: pixelated; border-radius: 8px; }
+.pnx-s-card { background: #0f0f0f; border: 1px solid #1e1e1e; border-radius: 12px; overflow: hidden; padding: 0; }
+html[data-theme="light"] .pnx-s-card { background: #fff; border-color: #e0e0e0; }
+.pnx-s-inner { border: 0; border-radius: 0; overflow: hidden; background: #0a0a0a; }
+html[data-theme="light"] .pnx-s-inner { border-color: #e8e8e8; background: #fafafa; }
+.pnx-s-header { padding: 1.4rem 1.6rem 1rem; }
+.pnx-s-header h2 { font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; color: #f0f0f0; margin: 0 0 .4rem; }
+html[data-theme="light"] .pnx-s-header h2 { color: #1a1a1a; }
+.pnx-s-header p { font-size: .75rem; color: #777; line-height: 1.5; margin: 0; }
+.pnx-s-progress-wrap { padding: 1.2rem 1.6rem 1.4rem; border-top: 1px solid #1e1e1e; }
+html[data-theme="light"] .pnx-s-progress-wrap { border-color: #e8e8e8; }
+.pnx-s-status { font-size: .65rem; color: #2ec4b6; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .6rem; display: flex; align-items: center; justify-content: center; gap: .4rem; }
+.pnx-s-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2ec4b6; animation: pnxPulse 1.4s infinite; }
+@keyframes pnxPulse { 0%,100% { opacity:1 } 50% { opacity:.3 } }
+.pnx-s-status.done { color: #2ec4b6; }
+.pnx-s-status.done::before { animation: none; opacity: 1; }
+.pnx-s-status.blocked { color: #e63946; }
+.pnx-s-status.blocked::before { background: #e63946; animation: none; }
+.pnx-s-bar-bg { height: 3px; background: #1a1a1a; border-radius: 2px; overflow: hidden; }
+html[data-theme="light"] .pnx-s-bar-bg { background: #e0e0e0; }
+.pnx-s-bar { height: 100%; width: 0%; background: #2ec4b6; border-radius: 2px; transition: width .3s ease; }
+.pnx-s-bar.blocked { background: #e63946; }
+.pnx-s-blocked-msg { padding: .8rem 1.6rem 1rem; font-size: .7rem; color: #999; line-height: 1.5; border-top: 1px solid #1e1e1e; text-align: center; }
+html[data-theme="light"] .pnx-s-blocked-msg { border-color: #e8e8e8; }
+.pnx-s-footer { padding: .8rem 1.6rem; display: flex; justify-content: space-between; align-items: center; font-size: .6rem; color: #777; border-top: 1px solid #1e1e1e; }
+.pnx-s-lock { display: inline-flex; align-items: center; gap: .3rem; }
+.pnx-s-lock svg { width: 10px; height: 10px; fill: #444; display: block; }
+.pnx-s-status.error { color: #e6a23c; }
+.pnx-s-status.error::before { background: #e6a23c; animation: none; }
+.pnx-s-bar.error { background: #e6a23c; }
+.pnx-s-retry-btn { display: inline-block; margin-top: .6rem; padding: .4rem 1.2rem; font-size: .7rem; font-weight: 600; color: #fff; background: #2ec4b6; border: none; border-radius: 4px; cursor: pointer; font-family: inherit; letter-spacing: .02em; }
+.pnx-s-retry-btn:hover { background: #28b0a3; }
+
+*{box-sizing:border-box}
+body{margin:0;color:#eee;background:#090909;font:13px/1.5 system-ui,sans-serif;min-height:100svh;display:flex;flex-direction:column}
+header,footer{width:min(820px,100%);margin:auto;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #222}
+header strong{font-size:16px;letter-spacing:-.4px}
+main{flex:1;display:grid;place-items:center;align-content:center;gap:24px;padding:24px 16px}
+button,select{font:inherit;color:inherit;cursor:pointer;background:transparent;border:none;border-radius:8px;min-height:38px;padding:0 12px}
+button:focus-visible,select:focus-visible{outline:2px solid #2ec4b6;outline-offset:3px}
+button:hover{color:white}
+nav{display:flex;align-items:center;gap:4px;padding:4px;background:#121212;border:1px solid #252525;border-radius:12px;color:#b5b5b5}
+nav button{min-width:100px}
+nav [aria-pressed=true]{color:white;background:#292929;box-shadow:inset 0 1px #ffffff12,0 2px 6px #0005;font-weight:550}
+header button{padding:0 6px;color:#999;font-size:13px}
+header [aria-pressed=true]{color:#2ec4b6}
+.pnx-s-box{width:min(100%,336px);min-width:0}
+.pnx-s-logo{margin-bottom:18px}
+.pnx-s-logo img{height:24px}
+.pnx-s-card{background:linear-gradient(#131313,#0e0e0e);border-color:#292929;border-radius:16px;box-shadow:0 12px 32px #0004}
+.pnx-s-progress-wrap{min-height:133px;display:grid;align-content:center;border-color:#242424}
+.pnx-s-status.done::before{width:9px;height:5px;transform:translateY(-1px) rotate(-45deg);border:solid currentColor;border-width:0 0 2px 2px;background:none;border-radius:0}
+.pnx-s-header p{max-width:230px;margin:auto}
+.pnx-s-header p,.pnx-s-footer{color:#aaa}
+.pnx-s-status{font-size:11px;margin:0}
+.pnx-s-header h2{font-size:1rem;font-weight:650}
+.pnx-s-header p{font-size:.75rem;text-wrap:balance}
+#widget{margin:14px auto 0;display:flex;align-items:center;gap:10px;border:1px solid #444;padding:12px;background:#090909;font-size:14px}
+#widget::before{content:'';width:19px;height:19px;border-radius:5px;border:1.5px solid #999}
+#widget:hover{border-color:#2ec4b6}
+#retry{margin:14px auto 0;background:#2ec4b6;color:#071916;font-weight:600}
+#notice{color:#bbb;font-size:13px;margin:12px 0 0}
+#bar{margin-top:16px;background:#292929}
+#bar div{transition:width .2s ease-out}
+.working + #bar div{animation:advance 2.2s ease-out forwards}
+@keyframes advance{from{width:5%}to{width:96%}}
+.controls{width:min(100%,336px);display:flex;align-items:center;gap:12px}
+.select{position:relative;flex:1;min-width:0}
+.select:after{content:'';position:absolute;right:17px;top:16px;width:6px;height:6px;transform:rotate(45deg);border-bottom:2px solid #999;border-right:2px solid #999;pointer-events:none}
+select{appearance:none;width:100%;background:#151515;border:1px solid #333;height:42px;padding-right:32px}
+#again{color:#2ec4b6;padding:0 4px;font-weight:550}
+footer{justify-content:center;padding:6px 12px 14px;text-align:center;color:#acacb6;font-size:12px}
+.signature,footer a{display:flex;align-items:center}
+.signature{justify-content:center;font-size:13px;letter-spacing:-.02em;flex-wrap:wrap}
+footer a:focus-visible{outline:2px solid #2ec4b6;border-radius:4px}
+footer [data-network=LinkedIn] svg{fill:#51a8ff}
+footer b{font-weight:550;color:#fafafa}
+footer a{justify-content:center;color:#fafafa;width:32px;height:44px;text-decoration:none}
+footer svg{width:18px;height:18px;transition:opacity .15s}
+footer a:hover svg{opacity:.72}
+footer .by{padding-right:13px;border-right:1px solid #303035;margin-right:5px;line-height:16px}
+
+[hidden]{display:none!important}
+@media(max-width:400px){nav button{font-size:13px;padding:0 8px}main{gap:20px}.pnx-s-progress-wrap{padding:18px 12px;min-height:125px}}
+@media(max-height:680px){header{padding:6px 16px}footer{padding:0 10px 4px}main{padding:10px 16px;gap:12px}}
+@media(prefers-reduced-motion:reduce){.working + #bar div,*,*::before{transition:none!important;animation:none!important}}
+</style></head>
+<body>
+<header><strong>Privacynex Shield</strong><div><button id="fr" aria-label="Français">FR</button><button id="en" aria-label="English">EN</button></div></header>
+<main>
+<nav><button id="auto"></button><button id="altcha">ALTCHA</button></nav>
+<section class="pnx-s-box">
+<div class="pnx-s-logo"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJDYWxxdWVfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgMTQ5LjA4IDIzLjM2Ij48bWV0YWRhdGEgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIj48ZGM6dGl0bGU+UHJpdmFjeW5leDwvZGM6dGl0bGU+PGRjOmNyZWF0b3I+U2x5bSBCLjwvZGM6Y3JlYXRvcj48ZGM6cmlnaHRzPsKpIDIwMjYgU2x5bSBCLiDigJQgUHJpdmFjeW5leC4gQWxsIHJpZ2h0cyByZXNlcnZlZC48L2RjOnJpZ2h0cz48ZGM6c291cmNlPmh0dHBzOi8vZ2l0aHViLmNvbS9zbHltYjwvZGM6c291cmNlPjwvbWV0YWRhdGE+PHBhdGggZD0iTTMzLjYxLDEuODhjLS44My0uNDMtMS43OC0uNjUtMi44Ni0uNjVoLTcuMDh2MTcuMjFoMy4yNXYtNi4zaDMuODRjMS4wNSwwLDEuOTktLjIyLDIuODItLjY1LjgzLS40MywxLjQ4LTEuMDUsMS45Ny0xLjg0LjQ4LS43OS43My0xLjczLjczLTIuNzl2LS4zNGMwLTEuMDgtLjIzLTIuMDItLjctMi44LS40Ny0uNzktMS4xMi0xLjQtMS45NC0xLjgzWk0zMy4wMSw2LjgxYzAsLjc0LS4yNCwxLjMyLS43MSwxLjc1LS40OC40My0xLjEuNjQtMS44Ny42NGgtMy41MnYtNS4wMmgzLjUyYy43NywwLDEuMzkuMjEsMS44Ny42NC40OC40My43MSwxLjAxLjcxLDEuNzV2LjI1WiIgc3R5bGU9ImZpbGw6I2ZmZjsiLz48cGF0aCBkPSJNNDIuMzksNi41NGMtLjQyLjIzLS43Mi41OS0uOSwxLjA4aC0uNDR2LTEuMzhoLTMuMDV2MTIuMmgzLjF2LTYuOTNjMC0uODcuMjUtMS41MS43Ni0xLjkzLjUxLS40MiwxLjE2LS42MywxLjk0LS42M2gxLjUydi0yLjc1aC0xLjQ4Yy0uNTYsMC0xLjA1LjExLTEuNDYuMzRaIiBzdHlsZT0iZmlsbDojZmZmOyIvPjxwYXRoIGQ9Ik00OC42OC44OWMtLjU2LDAtMS4wMy4xOC0xLjQxLjU0LS4zOS4zNi0uNTguODQtLjU4LDEuNDNzLjE5LDEuMDcuNTgsMS40M2MuMzkuMzYuODYuNTQsMS40MS41NHMxLjA1LS4xOCwxLjQzLS41NGMuMzgtLjM2LjU3LS44NC41Ny0xLjQzcy0uMTktMS4wNy0uNTctMS40M2MtLjM4LS4zNi0uODUtLjU0LTEuNDMtLjU0WiIgc3R5bGU9ImZpbGw6I2ZmZjsiLz48cmVjdCB4PSI0Ny4xMyIgeT0iNi4yNSIgd2lkdGg9IjMuMSIgaGVpZ2h0PSIxMi4yIiBzdHlsZT0iZmlsbDojZmZmOyIvPjxwb2x5Z29uIHBvaW50cz0iNTguMjkgMTYuMTggNTcuODUgMTYuMTggNTUuMDIgNi4yNSA1MS43MiA2LjI1IDU1LjYxIDE4LjQ1IDYwLjUzIDE4LjQ1IDY0LjQxIDYuMjUgNjEuMTIgNi4yNSA1OC4yOSAxNi4xOCIgc3R5bGU9ImZpbGw6I2ZmZjsiLz48cGF0aCBkPSJNNzUuOSwxNS4xNXYtNC41NWMwLTEuNTItLjQ3LTIuNjktMS40LTMuNDktLjkzLS44LTIuMjEtMS4yLTMuODEtMS4yLTEuMDUsMC0xLjk0LjE2LTIuNjcuNDgtLjczLjMyLTEuMzEuNzQtMS43NSwxLjI1LS40My41Mi0uNzUsMS4wOS0uOTUsMS43MWwyLjg1Ljk2Yy4xMS0uNTYuMzYtMS4wMS43NC0xLjM2LjM4LS4zNS45NS0uNTMsMS43Mi0uNTNzMS4zNi4xOCwxLjcyLjU1Yy4zNi4zNy41NC44NC41NCwxLjQxdi42OWgtMy4zNGMtLjkyLDAtMS43My4xNC0yLjQ1LjQzLS43MS4yOS0xLjI3LjcxLTEuNjcsMS4yOC0uNC41Ny0uNiwxLjI3LS42LDIuMXMuMiwxLjU1LjYsMi4xM2MuNC41OC45NSwxLjAyLDEuNjQsMS4zMy42OS4zLDEuNDcuNDUsMi4zNC40NXMxLjUyLS4xMiwyLjAyLS4zN2MuNDktLjI1Ljg1LS41MywxLjA4LS44NS4yMy0uMzIuMzgtLjU4LjQ0LS43N2guNDd2LjAyYzAsLjQ5LjIuODkuNTksMS4xOC4zOS4zLjg5LjQ0LDEuNS40NGgyLjA3di0yLjU2aC0uOThjLS40NiwwLS42OS0uMjUtLjY5LS43NFpNNzIuOSwxMy42M2MwLC44LS4yNywxLjQ1LS44MiwxLjkzLS41NS40OC0xLjI2LjczLTIuMTMuNzMtLjY2LDAtMS4xNi0uMTQtMS41LS40Mi0uMzQtLjI4LS41Mi0uNjQtLjUyLTEuMDhzLjE2LS43OS40OS0xLjAzYy4zMy0uMjUuNzgtLjM3LDEuMzUtLjM3aDMuMTJ2LjI1WiIgc3R5bGU9ImZpbGw6I2ZmZjsiLz48cGF0aCBkPSJNODYuOSwxNS4zMWMtLjQ4LjQ4LTEuMTkuNzMtMi4xMy43My0uNjIsMC0xLjE4LS4xNC0xLjY4LS40MS0uNS0uMjctLjg5LS42Ny0xLjE4LTEuMi0uMjktLjUzLS40My0xLjE4LS40My0xLjk2di0uMjVjMC0uNzcuMTQtMS40Mi40My0xLjk2LjI5LS41My42OC0uOTMsMS4xOC0xLjIuNS0uMjcsMS4wNi0uNDEsMS42OC0uNDFzMS4xNC4xMSwxLjU2LjM0Yy40Mi4yMy43NC41NC45Ny45My4yMy4zOS4zOC44NC40NCwxLjMzbDMtLjY0Yy0uMTYtLjktLjUtMS43MS0xLjAyLTIuNDItLjUyLS43MS0xLjE5LTEuMjctMi4wMy0xLjY4LS44NC0uNDEtMS44NC0uNjEtMy0uNjFzLTIuMjUuMjUtMy4yMS43NGMtLjk2LjQ5LTEuNzIsMS4yMS0yLjI3LDIuMTQtLjU2LjkzLS44NCwyLjA3LS44NCwzLjM5di4zNGMwLDEuMzMuMjgsMi40Ni44NCwzLjM5LjU2LjkzLDEuMzIsMS42NSwyLjI3LDIuMTQuOTYuNDksMi4wMy43NCwzLjIxLjc0czIuMTYtLjIxLDMtLjYxYy44NC0uNDEsMS41MS0uOTcsMi4wMy0xLjY4LjUyLS43MS44OC0xLjUsMS4wOS0yLjM3bC0zLS43MWMtLjEzLjc5LS40NCwxLjQyLS45MiwxLjkxWiIgc3R5bGU9ImZpbGw6I2ZmZjsiLz48cGF0aCBkPSJNMTAxLjM3LDEyLjQ1YzAsMS4xMy0uMjYsMi4wMS0uNzksMi42NC0uNTIuNjMtMS4yNi45NS0yLjIxLjk1LS44NCwwLTEuNDgtLjIzLTEuOTMtLjY5LS40NS0uNDYtLjY4LTEuMTUtLjY4LTIuMDd2LTcuMDNoLTMuMXY3LjI4YzAsMSwuMiwxLjg5LjU5LDIuNjYuMzkuNzcuOTUsMS4zNywxLjY2LDEuODEuNzEuNDMsMS41NC42NSwyLjUuNjUuNzQsMCwxLjM0LS4wOSwxLjgyLS4yNy40OC0uMTguODUtLjQxLDEuMTMtLjY5LjI4LS4yOC40OC0uNTYuNjEtLjg0aC40NHYzLjA3YzAsLjQ5LS4yMy43NC0uNjkuNzRoLTYuNjR2Mi43MWg3LjY3Yy44MiwwLDEuNDgtLjI1LDEuOTctLjc1LjQ5LS41Ljc0LTEuMTcuNzQtMlY2LjI1aC0zLjF2Ni4yWiIgc3R5bGU9ImZpbGw6I2ZmZjsiLz48cGF0aCBkPSJNMTE2Ljg1LDYuN2MtLjcxLS40My0xLjU1LS42NS0yLjUtLjY1LTEuMSwwLTEuOTIuMTktMi40Ni41OC0uNTQuMzktLjkxLjc5LTEuMTEsMS4yMmgtLjQ0di0xLjZoLTMuMDV2MTIuMmgzLjF2LTYuMmMwLTEuMTMuMjYtMi4wMS43OS0yLjY0LjUyLS42MywxLjI2LS45NSwyLjIxLS45NS44NCwwLDEuNDguMjMsMS45My42OS40NS40Ni42OCwxLjE1LjY4LDIuMDd2Ny4wM2gzLjF2LTcuMjhjMC0xLjAyLS4yLTEuOTEtLjU5LTIuNjctLjM5LS43Ni0uOTUtMS4zNi0xLjY2LTEuOFoiIHN0eWxlPSJmaWxsOiNlNjM5NDY7Ii8+PHBhdGggZD0iTTEzMC40Nyw2LjdjLS44OS0uNTMtMS45My0uOC0zLjEyLS44cy0yLjI4LjI2LTMuMi43N2MtLjkyLjUyLTEuNjMsMS4yNS0yLjE0LDIuMTktLjUxLjk0LS43NiwyLjA1LS43NiwzLjMzdi4zYzAsMS4yOC4yNiwyLjM5Ljc3LDMuMzMuNTIuOTQsMS4yNCwxLjY3LDIuMTYsMi4xOS45My41MiwyLC43NywzLjIxLjc3LDEuMTEsMCwyLjAzLS4xOCwyLjc1LS41My43Mi0uMzUsMS4zLS43OCwxLjczLTEuMjguNDMtLjUuNzctLjk2LDEtMS4zOWwtMi41My0xLjMzYy0uMjEuNDYtLjUyLjg4LS45MywxLjI1LS40MS4zOC0xLjA1LjU3LTEuOTIuNTdzLTEuNTctLjI2LTIuMTYtLjc5Yy0uNTktLjUyLS45LTEuMi0uOTMtMi4wNGg4Ljg4di0xLjA2YzAtMS4yNS0uMjUtMi4zNC0uNzQtMy4yOC0uNDktLjk0LTEuMTgtMS42OC0yLjA3LTIuMjFaTTEyNC40MiwxMC45NWMuMTEtLjcuNDItMS4yNy45MS0xLjcuNDktLjQzLDEuMTYtLjY0LDEuOTktLjY0czEuNDUuMjEsMS45NS42NGMuNS40My43OC45OS44NSwxLjdoLTUuNzFaIiBzdHlsZT0iZmlsbDojZTYzOTQ2OyIvPjxwb2x5Z29uIHBvaW50cz0iMTQ2Ljc3IDYuMjUgMTQzLjE4IDYuMjUgMTQwLjQgMTAuMzEgMTM5Ljk2IDEwLjMxIDEzNy4xOCA2LjI1IDEzMy41OSA2LjI1IDEzNy45NyAxMi4zIDEzMy41NCAxOC40NSAxMzcuMTggMTguNDUgMTM5Ljk2IDE0LjM0IDE0MC40IDE0LjM0IDE0My4xOCAxOC40NSAxNDYuODIgMTguNDUgMTQyLjM5IDEyLjMgMTQ2Ljc3IDYuMjUiIHN0eWxlPSJmaWxsOiNlNjM5NDY7Ii8+PHBhdGggZD0iTTE3LjUyLDMuNTdjLjQ5LjAzLjk0LjExLDEuMzUuMjQtMS4xOS0yLjI2LTMuNTYtMy44MS02LjI3LTMuODFoLTUuNTFDNC40NywwLDIuMTcsMS40NC45NCwzLjU3Yy42MywwLDEuMjUsMCwxLjg2LDAsNC45MSwwLDkuODEsMCwxNC43MiwwWiIgc3R5bGU9ImZpbGw6I2U2Mzk0NjsiLz48cGF0aCBkPSJNMTguNTcsMTIuMDdjLS41Ni41OS0xLjE4Ljk1LTEuODQsMS4yNi0uNDcuMjItLjk2LjQtMS40NC42LS41Ni4yMS0xLjAyLjQxLTEuNDkuNi0yLjM4Ljk1LTQuNzcsMS45LTcuMTYsMi44NS0uMTksMC0uMjguMDItLjQ0LjA0LjA5LS4zMS4xNi0uNTkuMjQtLjg3LjI4LS45OC41Ny0xLjk2Ljg2LTIuOTMuMDQtLjE0LjE2LS4yNi4yNC0uMzgsMS4zOS0uNjEsMi42OS0xLjIsMy45OS0xLjc5LjQ2LS4yMS45MS0uNDMsMS4zNi0uNjYuNzQtLjM3LDEuMjYtLjkyLDEuNDgtMS43NC4xMy0uNDcuMjgtLjkyLjQyLTEuMzktLjE2LS4xLS4zMi0uMDktLjQ3LS4wOS0uNDQtLjAyLS43Ny0uMDEtMS4xLDAtLjIxLS4wMS0uMzMsMC0uNDUsMC0yLjYsMC01LjIsMC03LjgsMC0uOS0uNS0xLjctLjk2LTIuNDktMS40NC0uNzEtLjQzLTEuNDItLjg2LTIuMTMtMS4yOS0uMjQuNzEtLjM3LDEuNDYtLjM3LDIuMjV2NS41MWMwLC45Ny4yLDEuOS41NiwyLjc1LjU2LTEuOTgsMS4xMi0zLjk2LDEuNjgtNS45NC4wNy0uMjMuMTUtLjQ2LjIzLS43MSwxLjU5LDAsMy4xNywwLDQuNzQsMCwuMDYsMCwuMTIuMDcuMTguMTEtLjE3LjY0LS4zMiwxLjE5LS40NywxLjc0LS4zOCwxLjI2LS43MiwyLjQ1LTEuMDUsMy42NC0uNCwxLjM1LS43NSwyLjYyLTEuMSwzLjg5LS4xMi4zOS0uMjIuNzUtLjMyLDEuMDkuODIuMzMsMS43MS41MiwyLjY0LjUyaDUuNTFjMy45LDAsNy4wOS0zLjE5LDcuMDktNy4wOXYtMS45NWMtLjA1LjA5LS4xLjE4LS4xNS4yOC0uMzcuNDEtLjY3Ljc4LS45NywxLjE0Wk04LjQ4LDguNjhoNC43NWMtLjkzLjctMS45NSwxLjE4LTIuOTksMS42Mi0uODcuNC0xLjY2Ljc3LTIuNDUsMS4xMy0uMDQtLjQxLjMzLTEuODcuNjktMi43NloiIHN0eWxlPSJmaWxsOiNlNjM5NDY7Ii8+PGcgZmlsbD0iI2U2Mzk0NiI+PGNpcmNsZSBjeD0iMTQ3LjY4IiBjeT0iNC44NSIgcj0iMS4yMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTYzOTQ2IiBzdHJva2Utd2lkdGg9Ii4yOCIvPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTE0Ny4xOCA1LjU3VjQuMTNoLjU0YS40Ni40NiAwIDAgMSAuMi44OGwuMzYuNTZoLS4zNWwtLjMyLS41MmgtLjE0di41MnptLjI5LS43OGguMjVhLjIuMiAwIDAgMCAwLS40aC0uMjV6Ii8+PC9nPjwvc3ZnPg==" alt="Privacynex" width="120" height="34"></div>
+<div class="pnx-s-card">
+<div class="pnx-s-header"><h2 id="heading"></h2><p id="subtitle"></p></div>
+<div class="pnx-s-progress-wrap">
+<div id="status" role="status" aria-live="polite" class="pnx-s-status"></div>
+<div id="bar" class="pnx-s-bar-bg"><div id="fill" class="pnx-s-bar"></div></div>
+<button id="widget" hidden></button>
+<p id="notice" hidden></p>
+<button id="retry" hidden></button>
+</div>
+<div class="pnx-s-footer"><span class="pnx-s-lock"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2z"/></svg><span id="credit"></span></span><span>Privacynex®</span></div>
+</div></section>
+<div class="controls"><div class="select"><select id="state"></select></div><button id="again"></button></div>
+</main><footer>
+<div class="signature"><span class="by"><span data-text="by">Par</span> <b>Slym B.</b></span>
+<a href="https://linkedin.com/in/slym" target="_blank" rel="noopener noreferrer" data-network="LinkedIn"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#0A66C2"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+<a href="https://github.com/slymb" target="_blank" rel="noopener noreferrer" data-network="GitHub"><svg fill="currentColor" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+</div>
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+const copy = {
+ fr:{
+  auto:'Automatique', heading:'Vérification de sécurité', subtitle:'Contrôle du navigateur avant ouverture de la page.',
+  widget:'Je ne suis pas un robot', credit:'Protection automatique', again:'Rejouer', retry:'Réessayer',
+  menu:'État à afficher', modes:'Mode de vérification',
+  labels:{ready:'Vérification nécessaire',working:'Analyse en cours',done:'Vérification terminée',expired:'Vérification expirée',error:'Échec de la vérification',blocked:'Accès refusé'},
+  expired:'Relancez la vérification pour continuer.',error:'Le contrôle a échoué. Réessayez dans un instant.'
+ },
+ en:{
+  auto:'Automatic', heading:'Security check', subtitle:'Checking your browser before opening the site.',
+  widget:"I'm not a robot", credit:'Automatic protection', again:'Replay', retry:'Retry',
+  menu:'Preview state', modes:'Verification mode',
+  labels:{ready:'Verification needed',working:'Checking your browser',done:'Verification complete',expired:'Verification expired',error:'Verification failed',blocked:'Access denied'},
+  expired:'Start a new check to continue.',error:'The check failed. Please try again in a moment.'
+ }
+};
+let language = navigator.language.startsWith('fr') ? 'fr' : 'en';
+let mode = 'auto', state, timer;
+function render() {
+ const m = copy[language];
+ const fr = language==='fr';
+ const prefix = 'Slym B. '+(fr?'sur ':'on ');
+ document.querySelector('[data-text="by"]').textContent = fr?'Par':'By';
+ for(const link of document.querySelectorAll('[data-network]')) link.setAttribute('aria-label',prefix+link.dataset.network);
+ document.documentElement.lang = language;
+ for (const id of ['auto','heading','subtitle','widget','credit','again','retry']) $(id).textContent=m[id];
+ for (const id of ['fr','en','auto','altcha']) $(id).setAttribute('aria-pressed',String(id===mode || id===language));
+ document.querySelector('nav').setAttribute('aria-label',m.modes);
+ $('state').setAttribute('aria-label',m.menu);
+ $('state').replaceChildren(...Object.entries(m.labels)
+   .filter(([key])=>mode==='altcha' || !['ready','expired'].includes(key))
+   .map(([key,title])=>new Option(title,key,false,key===state)));
+ $('status').textContent=m.labels[state];
+ $('status').className='pnx-s-status '+(state==='expired'?'error':state);
+ $('widget').hidden=state!=='ready';
+ $('retry').hidden=$('notice').hidden=!['expired','error'].includes(state);
+ $('notice').textContent=m[state]||'';
+ $('bar').hidden=!['working','done'].includes(state);
+ $('fill').style.width=state==='done'?'100%':'56%';
+}
+function show(next,play=false) {
+ clearTimeout(timer);
+ state=next;
+ render();
+ if(play && next==='working') timer=setTimeout(()=>show('done'),2200);
+}
+function replay() { show(mode==='auto'?'working':'ready',true); }
+for(const id of ['fr','en']) $(id).onclick=()=>{language=id;render()};
+for(const id of ['auto','altcha']) $(id).onclick=()=>{mode=id;replay()};
+$('widget').onclick=()=>show('working',true);
+$('retry').onclick=$('again').onclick=replay;
+$('state').onchange=event=>show(event.target.value);
+replay();
+</script></body></html>

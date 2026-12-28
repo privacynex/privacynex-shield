@@ -7,6 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
+- Connect a Fetch application with `createShieldHandler`. Run the Node.js example without a Cloudflare account.
+- Copy browser files with `pnx-shield assets` or use the existing Cloudflare Pages initializer.
+- Add optional self-hosted ALTCHA checks, server verification and retry after expiry.
+- Try both modes in the bilingual preview and test ALTCHA locally with `npm run demo:altcha`.
+
 ## [1.0.0] - 2026-08-21
 
 First public release of Privacynex Shield, a server-verified proof-of-work gate

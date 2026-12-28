@@ -12,6 +12,11 @@ export interface ShieldEnv {
     SHIELD_CLIENT_PATH?: string;
     SHIELD_CLIENT_IP_HEADER?: string;
 }
+export interface CaptchaPageConfig {
+    available?: boolean;
+    widgetPath: string;
+    challengePath: string;
+}
 /**
  * Runs the Shield gate for one request. `next` produces the response your
  * app would normally return; Shield decides whether to pass it through,
@@ -19,4 +24,4 @@ export interface ShieldEnv {
  * `request.cf` (ASN, country, TLS version, HTTP protocol) are
  * Cloudflare-specific and are skipped gracefully everywhere else.
  */
-export declare function shieldFetch(request: Request, env: ShieldEnv, next: () => Promise<Response>): Promise<Response>;
+export declare function shieldFetch(request: Request, env: ShieldEnv, next: () => Promise<Response>, captcha?: CaptchaPageConfig): Promise<Response>;

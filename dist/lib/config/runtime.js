@@ -11,19 +11,25 @@
    ═══════════════════════════════════════════════════════════════ */
 const DEFAULT_CLIENT_IP_HEADER = 'CF-Connecting-IP';
 let clientIpHeader = DEFAULT_CLIENT_IP_HEADER;
+// Keep overlapping calls independent when applications use different proxies.
+const requestHeaders = new WeakMap();
 /**
  * Set the request header that carries the authoritative client IP for the
  * current platform (e.g. `True-Client-IP` on Fastly, `X-Real-IP` behind a
  * trusted reverse proxy). Defaults to `CF-Connecting-IP`. Call this once
- * before handling requests; an empty or missing value keeps the default.
+ * before handling requests, or pass a request to configure only that call.
  */
-export function configureClientIpHeader(headerName) {
-    clientIpHeader = headerName && headerName.trim() ? headerName.trim() : DEFAULT_CLIENT_IP_HEADER;
+export function configureClientIpHeader(headerName, request) {
+    const name = headerName?.trim() || DEFAULT_CLIENT_IP_HEADER;
+    if (request)
+        requestHeaders.set(request, name);
+    else
+        clientIpHeader = name;
 }
 export function getClientIpHeaderName() {
     return clientIpHeader;
 }
 export function getClientIp(request) {
-    return (request.headers.get(clientIpHeader) || '').trim();
+    return (request.headers.get(requestHeaders.get(request) ?? clientIpHeader) || '').trim();
 }
 //# sourceMappingURL=runtime.js.map

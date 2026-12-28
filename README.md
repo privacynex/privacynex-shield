@@ -1,10 +1,10 @@
 # Privacynex Shield
 
 [![CI](https://img.shields.io/github/actions/workflow/status/privacynex/privacynex-shield/ci.yml?branch=main&label=CI&logo=github)](https://github.com/privacynex/privacynex-shield/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/privacynex-shield?label=npm&logo=npm)](https://www.npmjs.com/package/privacynex-shield)
+[![Node.js 22 / 24](https://img.shields.io/badge/Node.js-22%20%7C%2024-339933?logo=nodedotjs&logoColor=white)](example/node.mjs)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)](https://www.typescriptlang.org/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-[![Runtime dependencies: 0](https://img.shields.io/badge/runtime_dependencies-0-brightgreen)](package.json)
+[![Base dependencies: 0](https://img.shields.io/badge/base_dependencies-0-brightgreen)](package.json)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/privacynex/privacynex-shield)
 
 ---
@@ -17,11 +17,33 @@
 
 [Version française](README.fr.md) | [Production deployment](DEPLOYMENT.md) | [Security](SECURITY.md) | [Contributing](CONTRIBUTING.md) | [Versioning](VERSIONING.md)
 
-Privacynex Shield is a server-verified proof-of-work gate built on the Fetch API. The provided scaffold targets Cloudflare Pages, while the core middleware can be wired into other Fetch-compatible runtimes after platform-specific validation. It combines short-lived signed challenges, server-side PoW verification, HMAC clearance cookies and network-verified crawler bypasses.
+Privacynex Shield helps protect HTML pages by making automated requests more expensive. When a check is needed, the browser performs a small calculation. The server verifies the result before serving the page.
 
-This public version is derived from the Shield used by [Privacynex](https://privacynex.org).
+The default **automatic** mode has no runtime dependencies. Optional **ALTCHA** adds a checkbox for selected visits. Use Cloudflare Pages Functions or connect an application that handles Fetch requests. The project originated at [Privacynex](https://privacynex.org).
 
-License: Apache-2.0. Runtime dependencies: none.
+## Try it without installing anything
+
+[![Automatic check followed by the ALTCHA checkbox](docs/media/shield-en.gif)](docs/media/shield-en.mp4)
+
+[Watch the video (MP4 · 9 s)](docs/media/shield-en.mp4)
+
+1. On GitHub, choose **Code → Download ZIP** and extract the archive.
+2. Open the **example** folder and double-click **[altcha-preview.html](example/altcha-preview.html)**.
+3. Choose **EN**, then **Replay**. Switch to **ALTCHA** and click the checkbox.
+
+Use the menu to preview an expired check, a failed check or an access denial.
+
+### Run a local server with Node.js
+
+With Node.js 22.23 or 24, open the extracted folder in a terminal and run
+
+```sh
+npm run demo:node
+```
+
+Open [the test page](http://127.0.0.1:8788/). After the automatic check, you should see **Welcome to your Node.js page.** Stop the server with Ctrl+C. This [example](example/node.mjs) uses a temporary key and listens only on your computer.
+
+[Cloudflare Pages](#install) · [Node.js and Fetch](#other-runtimes) · [Set up ALTCHA and test the server](docs/ALTCHA.md)
 
 ## Security model
 
@@ -202,8 +224,17 @@ Two known biases worth reviewing for your own audience:
 
 ## Install
 
+In the extracted release folder, run `npm pack --ignore-scripts`. Copy the resulting `.tgz` file into your website project. In that project, run
+
+```sh
+npm install ./privacynex-shield-1.2.0.tgz
+```
+
+Choose **one** setup. For an optional checkbox, see [ALTCHA](docs/ALTCHA.md) before copying files.
+
+### Cloudflare Pages Functions
+
 ```bash
-npm install privacynex-shield
 npx privacynex-shield init --functions functions --public public
 ```
 
@@ -271,6 +302,29 @@ loopback hosts and is never copied by the package initializer. Keep this demo
 handler out of production deployments.
 
 ## Other runtimes
+
+### Node.js and other Fetch servers
+
+Serve the files in `public` from the root of your site. Copy the browser scripts once without creating Cloudflare Functions.
+
+```sh
+npx privacynex-shield assets --public public
+```
+
+Wrap your existing `app(request)` function, which must return a Fetch `Response`. Pass the result to your server as its request handler. The [Node.js example](example/node.mjs) shows how to convert Node HTTP requests and forward cookies.
+
+```js
+import { createShieldHandler } from 'privacynex-shield/fetch';
+
+const handle = createShieldHandler(app, {
+  SHIELD_SECRET: process.env.SHIELD_SECRET,
+  SHIELD_CLIENT_IP_HEADER: 'X-Real-IP',
+});
+```
+
+Use a server secret and HTTPS in production. Replace `process.env` with your runtime’s secret store if needed. Use **one fixed IP header**, overwritten by a trusted proxy on every request. Never accept a browser-supplied address or expose the origin directly. A missing address returns 503. The handler reserves `/api/shield-challenge`, `/api/shield-verify` and `/api/shield-altcha`. Keep protected GET requests free of side effects and authenticate your own APIs separately. Validate the integration on your host before going live.
+
+### Custom routing
 
 `shieldFetch(request, env, next)` is the actual gate: a plain function over the Fetch API's `Request`/`Response`, with no Cloudflare Pages dependency. `next` returns the response your app would normally serve; Shield decides whether to return it as-is, gate it behind a challenge, or block it.
 
@@ -388,10 +442,10 @@ If Privacynex Shield is useful to you, you can support its maintenance:
 [![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-support-EA4AAA?logo=githubsponsors)](https://github.com/sponsors/slymb)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=000000)](https://buymeacoffee.com/slym)
 
-## Credits and license
+## License, attribution and branding
 
-Privacynex Shield is created by Slym B., published by Privacynex and released under
-the [Apache License 2.0](LICENSE).
+[Slym B.](https://github.com/slymb) created Privacynex Shield, published by Privacynex. The code is licensed under the [Apache License 2.0](LICENSE).
 
-The Privacynex names, trademarks, logos and visual identity are not licensed
-under the Apache License. See [TRADEMARKS.md](TRADEMARKS.md).
+When redistributing the code, include the license. For a modified distribution, mark changed files and retain applicable notices, including the relevant credits from [NOTICE](NOTICE), as described in Section 4. You do not need to display a credit on your website.
+
+**The Privacynex name and logo** are reserved. Use your own branding for your website or fork. See the [trademark policy](TRADEMARKS.md) for permitted uses, including the demo and screenshots.

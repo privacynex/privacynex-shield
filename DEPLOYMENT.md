@@ -27,10 +27,10 @@ Shield.
 
 ## 2. Install and review the scaffold
 
-Use Node.js 22 or newer in a clean application checkout:
+Prepare the archive as described in [Install](README.md#install). Run these commands in the Cloudflare Pages project with Node.js 22 or 24.
 
 ```bash
-npm install privacynex-shield
+npm install ./privacynex-shield-1.2.0.tgz
 npx privacynex-shield init --functions functions --public public
 ```
 
@@ -119,3 +119,7 @@ npm pack --dry-run
 Inspect the package file list and confirm that it contains `LICENSE`, `NOTICE`,
 the public documentation, sources and generated distribution files, but no
 credentials, local environment files, logs or dependency directory.
+
+## ALTCHA (optional)
+
+See the [optional adapter deployment guide](docs/ALTCHA.md). Base installations are unchanged.

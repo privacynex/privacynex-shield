@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+test('display guard converges after correction instead of feeding its observer', () => { const s = readFileSync('src/client/shield.js', 'utf8'); const code = s.slice(s.indexOf('  function forceShieldVisible(root)'), s.indexOf('  function restoreShieldPage()')); const context: any = {}; vm.createContext(context); vm.runInContext(code, context); let writes = 0; const values = new Map(); const root = { hidden: false, style: { getPropertyValue: (k: string) => values.get(k)?.value || '', getPropertyPriority: (k: string) => values.get(k)?.priority || '', setProperty(k: string, value: string, priority: string) { writes++; values.set(k, { value, priority }); } } }; context.forceShieldVisible(root); const initial = writes; for (let i = 0; i < 100; i++)
+    context.forceShieldVisible(root); assert.equal(writes, initial); values.set('display', { value: 'none', priority: 'important' }); root.hidden = true; context.forceShieldVisible(root); assert.equal(writes, initial + 1); assert.equal(root.hidden, false); assert.equal(values.get('display').value, 'grid'); });

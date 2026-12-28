@@ -185,7 +185,7 @@ export async function verifyPoW(salt, nonce, target) {
     }
     return diff === 0;
 }
-export async function generateSignedChallenge(request, secret, policyVersion = DEFAULT_POLICY_VERSION, maxNumber = MAX_NUMBER) {
+export async function generateSignedChallenge(request, secret, policyVersion = DEFAULT_POLICY_VERSION, maxNumber = MAX_NUMBER, purpose = 'pow') {
     if (!Number.isFinite(maxNumber)) {
         throw new Error('Shield challenge difficulty must be finite');
     }
@@ -202,7 +202,7 @@ export async function generateSignedChallenge(request, secret, policyVersion = D
     const binding = await buildChallengeBinding(request, secret);
     // jti is baked into the signed payload : tampering invalidates the HMAC.
     const payload = `${ts}:${pv}:${jti}:${salt}:${target}:${max}:${binding}`;
-    const sig = await hmacSign(payload, secret);
+    const sig = await hmacSign((purpose === 'altcha' ? 'altcha:' : '') + payload, secret);
     return {
         challengeToken: btoa(`${payload}:${sig}`),
         salt,
@@ -211,7 +211,7 @@ export async function generateSignedChallenge(request, secret, policyVersion = D
         ttl: CHALLENGE_TTL,
     };
 }
-export async function verifySignedChallenge(challengeToken, request, secret, policyVersion = DEFAULT_POLICY_VERSION) {
+export async function verifySignedChallenge(challengeToken, request, secret, policyVersion = DEFAULT_POLICY_VERSION, purpose = 'pow') {
     try {
         const pv = normalizePolicyVersion(policyVersion);
         const decoded = atob(challengeToken);
@@ -242,7 +242,7 @@ export async function verifySignedChallenge(challengeToken, request, secret, pol
         if (binding !== expectedBinding)
             return null;
         const payload = `${ts}:${tokenPv}:${jti}:${salt}:${target}:${max}:${binding}`;
-        const isValid = await hmacVerify(payload, hmacSig, secret);
+        const isValid = await hmacVerify((purpose === 'altcha' ? 'altcha:' : '') + payload, hmacSig, secret);
         if (!isValid)
             return null;
         return { salt, target, jti, max };
